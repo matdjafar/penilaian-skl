@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Raport SKL Digital - SMA Islam Terpadu Al Ishlah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="mesh-bg" aria-hidden="true"></div>
+  <div id="toast" class="toast-box" role="status" aria-live="polite"></div>
+
+  <div class="app-shell">
+    <!-- Top Floating Pill Navbar -->
+    <header class="top-navbar no-print">
+      <div class="brand-group">
+        <div class="school-logo-wrap">
+          <img src="logo-sekolah.png" alt="Logo Sekolah" class="school-logo" onerror="this.style.display='none'">
+        </div>
+        <div>
+          <h1 id="hdrSekolah" class="brand-title">RAPORT SKL DIGITAL</h1>
+          <div class="brand-sub">SMA Islam Terpadu Al Ishlah Gorontalo</div>
+        </div>
+      </div>
+
+      <!-- Tab Navigasi Desktop -->
+      <nav id="topNavLinks" class="top-nav-links hidden" aria-label="Navigasi utama"></nav>
+
+      <div class="nav-right">
+        <a href="panduan.html" class="btn btn-sm" style="text-decoration:none;">Panduan</a>
+        <span class="status-pill">
+          <span id="dotStatus" class="dot-online"></span>
+          <span id="hdrStatusPeriode">Memuat...</span>
+        </span>
+        <select id="selectPeran" class="input hidden" style="width:auto;min-height:36px;padding:4px 10px;font-size:0.8rem;" aria-label="Ganti peran aktif"></select>
+        <button id="btnKeluar" class="btn btn-primary btn-sm hidden" type="button">Keluar</button>
+      </div>
+    </header>
+
+    <!-- Hero Panel (Selalu tampil rapi sebagai penyambut & pengingat amanah) -->
+    <section id="heroSection" class="hero-panel no-print">
+      <div class="hero-badge">
+        <span class="dot-online"></span>
+        <span id="hdrPeriode">Tahun Ajaran 2026/2027 • Semester Ganjil</span>
+      </div>
+
+      <h2 class="hero-title">
+        Raport SKL Digital Al Ishlah:
+        <span class="hero-title-gradient">Amanah Data &amp; Pembinaan Karakter</span>
+      </h2>
+
+      <p class="hero-desc">
+        Portal pengumpulan capaian <strong>Standar Kompetensi Lulusan (SKL) SIT Edisi 5</strong> untuk Musyrif, Pembina BPI, Wali Kelas, Guru Mapel, dan Muhasabah Siswa dengan nilai kejujuran, adab, dan tanggung jawab.
+      </p>
+
+      <!-- Strip Kata-Kata Bijak & Info Menarik (Berganti Otomatis) -->
+      <div id="wisdomStrip" class="wisdom-strip">
+        <span id="wisdomTag" class="wisdom-tag">Hikmah Hari Ini</span>
+        <p id="wisdomText" class="wisdom-text"></p>
+      </div>
+
+      <!-- 4 Kartu Statistik Ringkas -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon ico-blue">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+          </div>
+          <div>
+            <div class="stat-label">Dimensi SKL</div>
+            <div id="statDimensi" class="stat-val">6</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon ico-green">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+          </div>
+          <div>
+            <div id="statButirLabel" class="stat-label">Butir Capaian</div>
+            <div id="statButir" class="stat-val">82</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon ico-indigo">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+          </div>
+          <div>
+            <div id="statSiswaLabel" class="stat-label">Total Siswa</div>
+            <div id="statSiswa" class="stat-val">61</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon ico-purple">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          </div>
+          <div>
+            <div class="stat-label">Pekan Aktif</div>
+            <div id="statPekan" class="stat-val">1</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Loading -->
+    <section id="viewLoading" class="glass card">
+      <div class="skeleton" style="width:42%;margin-bottom:10px;"></div>
+      <div class="skeleton" style="width:78%;margin-bottom:10px;"></div>
+      <div class="skeleton" style="width:60%;"></div>
+    </section>
+
+    <!-- Kartu Login -->
+    <section id="viewLogin" class="glass card hidden" style="max-width:480px;margin:4px auto;width:100%;">
+      <h3 style="margin:0 0 6px;font-size:1.15rem;text-align:center;">Masuk ke Portal Penilaian</h3>
+      <p style="margin:0 0 14px;color:var(--text-muted);font-size:0.86rem;text-align:center;">
+        Masukkan <strong>Username</strong> (atau NIS siswa) dan <strong>PIN</strong> Anda.
+      </p>
+      <div class="amanah-banner" style="margin-bottom:14px;">
+        <span>&#9432;</span>
+        <span><strong>Komitmen Amanah:</strong> Setiap data yang diinput akan tercatat dengan nama pengisi dan waktu pengisian. Pastikan penilaian dilakukan secara objektif dan bertanggung jawab.</span>
+      </div>
+      <form id="formLogin">
+        <div class="field">
+          <label for="inpUsername">Username / NIS</label>
+          <input id="inpUsername" class="input" type="text" autocomplete="username" placeholder="Contoh: azly atau x_ahmadhafiz" required>
+        </div>
+        <div class="field">
+          <label for="inpPin">PIN</label>
+          <input id="inpPin" class="input" type="password" autocomplete="current-password" placeholder="Masukkan PIN Anda" required>
+        </div>
+        <p id="loginError" class="hidden" style="color:#e11d48;font-size:0.84rem;font-weight:600;margin:6px 0 12px;"></p>
+        <button id="btnSubmitLogin" class="btn btn-primary" type="submit" style="width:100%;">Masuk Sekarang</button>
+      </form>
+    </section>
+
+    <!-- Area Kerja Setelah Login -->
+    <main id="viewApp" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+      <section class="glass card no-print" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+        <div>
+          <div style="font-size:0.8rem;color:var(--text-soft);font-weight:600;">Assalamu'alaikum warahmatullah,</div>
+          <h3 id="txtNamaUser" style="margin:2px 0;font-size:1.15rem;"></h3>
+          <div id="txtSubSambutan" style="font-size:0.84rem;color:var(--text-muted);"></div>
+        </div>
+        <div id="statSambutan" style="display:flex;align-items:center;gap:10px;"></div>
+      </section>
+
+      <!-- Pengingat Tanggung Jawab Sebelum Mengisi -->
+      <div class="amanah-banner no-print">
+        <span>&#9878;</span>
+        <span><strong>Nasihat Tanggung Jawab Data:</strong> Bertanggung jawablah atas setiap predikat yang Anda pilih. Penilaian yang jujur dan proporsional adalah bagian dari amanah pendidikan dan ibadah di sisi Allah.</span>
+      </div>
+
+      <div id="tabContainer" style="display:flex;flex-direction:column;gap:14px;"></div>
+    </main>
+  </div>
+
+  <!-- Bottom Pill Dock untuk HP & Tablet -->
+  <nav id="bottomDock" class="bottom-dock hidden no-print" aria-label="Navigasi seluler"></nav>
+
+  <!-- Modal Bottom-Sheet KKTP -->
+  <div id="modalBackdrop" class="modal-backdrop no-print" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 id="modalTitle" style="margin:0;font-size:1.05rem;">Pedoman KKTP</h3>
+        <button id="btnCloseModal" class="btn btn-sm" type="button">Tutup</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

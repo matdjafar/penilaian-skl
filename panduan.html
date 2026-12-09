@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panduan & Simulasi Pengisian - Raport SKL Digital</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* Gaya khusus simulasi UI CSS di halaman panduan */
+    .guide-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 6px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(15, 23, 42, 0.07);
+    }
+    .guide-tab {
+      flex: 1 1 auto;
+      min-height: 40px;
+      padding: 8px 14px;
+      border: none;
+      border-radius: 13px;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .guide-tab.active {
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.24);
+    }
+    .guide-panel { display: none; flex-direction: column; gap: 14px; }
+    .guide-panel.active { display: flex; }
+
+    /* Mockup Simulasi Layar Aplikasi */
+    .sim-frame {
+      border-radius: 20px;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      background: linear-gradient(160deg, #f8fafc 0%, #eff6ff 100%);
+      padding: 14px;
+      box-shadow: inset 0 1px 0 #ffffff, 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+    .sim-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px dashed rgba(15, 23, 42, 0.12);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .sim-dots { display: flex; gap: 5px; }
+    .sim-dots span { width: 9px; height: 9px; border-radius: 50%; background: #cbd5e1; }
+    .sim-dots span:nth-child(1) { background: #f87171; }
+    .sim-dots span:nth-child(2) { background: #fbbf24; }
+    .sim-dots span:nth-child(3) { background: #34d399; }
+
+    .sim-row {
+      background: #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 8px;
+    }
+    .sim-callout {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #92400e;
+      font-size: 0.72rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .step-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.9rem;
+    }
+    .dict-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 720px) {
+      .dict-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .dict-item {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .dict-code {
+      min-width: 56px;
+      text-align: center;
+      padding: 4px 8px;
+      border-radius: 10px;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-weight: 800;
+      font-size: 0.8rem;
+      flex-shrink: 0;
+    }
+    .ring-mini {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: conic-gradient(#10b981 0% 82%, #e2e8f0 82% 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 6px;
+    }
+    .ring-mini-inner {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 800;
+    }
+  </style>
+</head>
+<body>
+  <div class="mesh-bg" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Navbar Atas -->
+    <header class="top-navbar no-print">
+      <div class="brand-group">
+        <div class="school-logo-wrap">
+          <img src="logo-sekolah.png" alt="Logo Sekolah" class="school-logo" onerror="this.style.display='none'">
+        </div>
+        <div>
+          <h1 class="brand-title">PANDUAN &amp; SIMULASI RAPORT SKL</h1>
+          <div class="brand-sub">SMA Islam Terpadu Al Ishlah Gorontalo</div>
+        </div>
+      </div>
+      <div class="nav-right">
+        <a href="index.html" class="btn btn-primary btn-sm" style="text-decoration:none;">Buka Portal Login</a>
+      </div>
+    </header>
+
+    <!-- Hero Panduan -->
+    <section class="hero-panel">
+      <div class="hero-badge">
+        <span class="dot-online"></span>
+        <span>Panduan Lengkap • Simulasi Interaktif • Kamus Singkatan</span>
+      </div>
+      <h2 class="hero-title">
+        Cara Pengisian Raport SKL Digital:
+        <span class="hero-title-gradient">Jelas, Ringkas, &amp; Bertanggung Jawab</span>
+      </h2>
+      <p class="hero-desc">
+        Pilih peran Anda di bawah ini untuk melihat langkah pengisian lengkap beserta simulasi tampilan aplikasi dan arti setiap singkatan pada tabel penilaian.
+      </p>
+    </section>
+
+    <!-- Tab Pilihan Peran -->
+    <div class="guide-tabs" role="tablist" aria-label="Pilih Peran Panduan">
+      <button class="guide-tab active" data-target="p-musyrif" type="button">Musyrif (Asrama)</button>
+      <button class="guide-tab" data-target="p-bpi" type="button">Pembina BPI</button>
+      <button class="guide-tab" data-target="p-wk" type="button">Wali Kelas</button>
+      <button class="guide-tab" data-target="p-guru" type="button">Guru Mapel</button>
+      <button class="guide-tab" data-target="p-siswa" type="button">Siswa (Muhasabah)</button>
+      <button class="guide-tab" data-target="p-admin" type="button">Admin</button>
+    </div>
+
+    <!-- 1. PANDUAN MUSYRIF -->
+    <section id="p-musyrif" class="guide-panel active">
+      <div class="glass card grid-2">
+        <div>
+          <h3 style="margin:0 0 10px;">Alur Kerja Musyrif (Asrama)</h3>
+          <ol class="step-list">
+            <li><strong>Login:</strong> Masuk dengan <code>username</code> dan <code>PIN</code> Anda. Sistem otomatis hanya menampilkan siswa binaan asrama Anda dan butir bertanda <code>MUS</code>.</li>
+            <li><strong>Mode Harian Cepat:</strong> Pilih <em>Butir Capaian</em> (misalnya shalat berjamaah atau adab harian) dan pastikan tanggal pengamatan benar.</li>
+            <li><strong>Gunakan Tombol "Semua SB":</strong> Klik <strong>Semua SB</strong> jika mayoritas siswa sudah baik, lalu cukup ketuk tombol <code>BSH</code>, <code>MB</code>, atau <code>BB</code> hanya pada siswa yang menjadi pengecualian.</li>
+            <li><strong>Cek KKTP &amp; Simpan:</strong> Klik <strong>Info KKTP (i)</strong> jika ragu batas predikatnya, lalu tekan <strong>Simpan Sekaligus</strong>. Siswa yang sudah dinilai akan bertanda <em>"Sudah dinilai hari ini"</em>.</li>
+          </ol>
+        </div>
+        <div class="sim-frame">
+          <div class="sim-topbar">
+            <div class="sim-dots"><span></span><span></span><span></span></div>
+            <span>Simulasi Layar: Mode Harian Cepat Musyrif</span>
+          </div>
+          <div class="sim-callout">1. Pilih Butir &amp; Klik "Semua SB"</div>
+          <div class="sim-row" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span style="font-size:0.82rem;font-weight:700;">A1.2.2 — Shalat Wajib Berjamaah (U)</span>
+            <span class="btn btn-sm" style="pointer-events:none;background:#ecfdf5;color:#047857;">Semua SB</span>
+          </div>
+          <div class="sim-callout">2. Ubah Pengecualian &amp; Tambah Catatan</div>
+          <div class="sim-row">
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+              <strong style="font-size:0.85rem;">Ahmad Hafiz (Kelas X)</strong>
+              <span class="chip chip-SB">Sudah dinilai hari ini</span>
+            </div>
+            <div class="pred-grid">
+              <span class="pred-btn sel-SB" style="display:flex;align-items:center;justify-content:center;">SB</span>
+              <span class="pred-btn" style="display:flex;align-items:center;justify-content:center;">BSH</span>
+              <span class="pred-btn" style="display:flex;align-items:center;justify-content:center;">MB</span>
+              <span class="pred-btn" style="display:flex;align-items:center;justify-content:center;">BB</span>
+            </div>
+          </div>
+          <div class="sim-row">
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+              <strong style="font-size:0.85rem;">Alif Satria (Kelas X)</strong>
+              <span style="font-size:0.74rem;color:var(--text-soft);">Pengecualian</span>
+            </div>
+            <div class="pred-grid">
+              <span class="pred-btn" style="display:flex;align-items:center;justify-content:center;">SB</span>
+              <span class="pred-btn sel-BSH" style="display:flex;align-items:center;justify-content:center;">BSH</span>
+              <span class="pred-btn" style="display:flex;align-items:center;justify-content:center;">MB</span>
+              <span class="pred-btn" style="display:flex;align-items:center;justify-content:center;">BB</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. PANDUAN PEMBINA BPI -->
+    <section id="p-bpi" class="guide-panel">
+      <div class="glass card grid-2">
+        <div>
+          <h3 style="margin:0 0 10px;">Alur Kerja Pembina BPI</h3>
+          <ol class="step-list">
+            <li><strong>Cakupan Otomatis:</strong> Setelah login, Anda hanya melihat anggota kelompok BPI Anda dan butir SKL yang memuat kode <code>BPI</code>.</li>
+            <li><strong>Input Pertemuan BPI:</strong> Pada tab <em>Pertemuan BPI</em>, pilih butir akhlak, ukhuwah, atau kepemimpinan yang dibahas pada halaqah pekan ini.</li>
+            <li><strong>Catatan Pembinaan:</strong> Isi predikat masing-masing binaan dan tuliskan catatan pembinaan singkat (misal: perkembangan adab atau target pekan depan).</li>
+            <li><strong>Simpan Sekaligus:</strong> Jika tanggal sama diisi ulang, sistem otomatis memperbarui data (tidak menggandakan baris).</li>
+          </ol>
+        </div>
+        <div class="sim-frame">
+          <div class="sim-topbar">
+            <div class="sim-dots"><span></span><span></span><span></span></div>
+            <span>Simulasi Layar: Pertemuan Kelompok BPI</span>
+          </div>
+          <div class="sim-row">
+            <strong style="font-size:0.85rem;">Najma Kamilah Hamzah — Kelompok Ustadzah Ulin</strong>
+            <div class="pred-grid" style="margin-top:8px;">
+              <span class="pred-btn sel-SB" style="display:flex;align-items:center;justify-content:center;">SB</span>
+              <span class="pred-btn" style="display:flex;align-items:center;justify-content:center;">BSH</span>
+              <span class="pred-btn" style="display:flex;align-items:center;justify-content:center;">MB</span>
+              <span class="pred-btn" style="display:flex;align-items:center;justify-content:center;">BB</span>
+            </div>
+            <div class="scrim-box" style="margin-top:8px;font-size:0.78rem;color:var(--text-muted);">
+              Catatan pembinaan: Aktif memimpin diskusi halaqah &amp; menjaga ukhuwah.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. PANDUAN WALI KELAS -->
+    <section id="p-wk" class="guide-panel">
+      <div class="glass card grid-2">
+        <div>
+          <h3 style="margin:0 0 10px;">Alur Kerja Wali Kelas</h3>
+          <ol class="step-list">
+            <li><strong>Dashboard Kelas:</strong> Pantau kemajuan pengisian seluruh pelaksana (<code>MUS</code>, <code>BPI</code>, <code>WK</code>, <code>PAI</code>, <code>TSN</code>, <code>TFZ</code>, <code>BAR</code>, <code>MU</code>, <code>SIS</code>) melalui cincin persentase.</li>
+            <li><strong>Peta Panas Siswa x Dimensi:</strong> Lihat kolom <code>D1</code> sampai <code>D6</code> untuk mendeteksi siswa yang datanya belum lengkap (tanda <code>-</code>).</li>
+            <li><strong>Pendampingan Selisih &ge; 2 Tingkat:</strong> Jika ada perbedaan mencolok antara pengamat dan muhasabah pada tingkat <em>Sub Elemen</em>, gunakan sebagai bahan dialog pembinaan (bukan untuk mengubah nilai atau memberi sanksi). Wali Kelas <strong>tidak</strong> melihat jawaban per butir muhasabah siswa.</li>
+            <li><strong>Input WK &amp; Raport:</strong> Isi butir bertanda <code>WK</code> di tab <em>Input WK</em> dan tinjau hasil akhir di tab <em>Raport</em>.</li>
+          </ol>
+        </div>
+        <div class="sim-frame">
+          <div class="sim-topbar">
+            <div class="sim-dots"><span></span><span></span><span></span></div>
+            <span>Simulasi Layar: Dashboard Wali Kelas</span>
+          </div>
+          <div class="grid-3" style="margin-bottom:10px;">
+            <div class="sim-row" style="text-align:center;margin:0;">
+              <div class="ring-mini"><div class="ring-mini-inner">82%</div></div>
+              <strong style="font-size:0.78rem;">MUS (Musyrif)</strong>
+            </div>
+            <div class="sim-row" style="text-align:center;margin:0;">
+              <div class="ring-mini"><div class="ring-mini-inner">82%</div></div>
+              <strong style="font-size:0.78rem;">PAI</strong>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table style="font-size:0.76rem;">
+              <thead>
+                <tr><th>Siswa</th><th>D1</th><th>D2</th><th>D3</th><th>D4</th><th>D5</th><th>D6</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>A. Aisyah</td>
+                  <td><span class="chip chip-SB">SB</span></td>
+                  <td><span class="chip chip-BSH">BSH</span></td>
+                  <td><span class="chip chip-SB">SB</span></td>
+                  <td><span class="chip chip-BSH">BSH</span></td>
+                  <td><span class="chip chip-MB">MB</span></td>
+                  <td><span class="chip chip-NONE">-</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. PANDUAN GURU MAPEL -->
+    <section id="p-guru" class="guide-panel">
+      <div class="glass card grid-2">
+        <div>
+          <h3 style="margin:0 0 10px;">Alur Kerja Guru Mata Pelajaran</h3>
+          <ol class="step-list">
+            <li><strong>Pilih Mata Pelajaran:</strong> Jika Anda mengampu lebih dari satu mapel (misalnya <em>PAI</em> dan <em>Sosiologi</em>), pilih mapel yang sedang dinilai pada menu dropdown atas.</li>
+            <li><strong>Butir Terhubung Otomatis:</strong> Sistem hanya memunculkan butir SKL yang relevan dengan mapel tersebut dan hanya kelas yang Anda ampu.</li>
+            <li><strong>Pedoman KKTP:</strong> Klik tombol <strong>Info KKTP</strong> untuk melihat indikator kelas dan kriteria predikat <code>SB</code>, <code>BSH</code>, <code>MB</code>, <code>BB</code> sesuai matriks JSIT Edisi 5.</li>
+            <li><strong>Simpan Nilai Mapel:</strong> Pilih predikat tiap siswa lalu klik <strong>Simpan Nilai Mapel</strong>.</li>
+          </ol>
+        </div>
+        <div class="sim-frame">
+          <div class="sim-topbar">
+            <div class="sim-dots"><span></span><span></span><span></span></div>
+            <span>Simulasi Layar: Input Guru Mapel</span>
+          </div>
+          <div class="sim-row" style="font-size:0.82rem;">
+            <strong>Mapel Aktif:</strong> Informatika (Kelas: X, XI, XII)<br>
+            <strong>Butir:</strong> F6.2.1 — Pemanfaatan Teknologi Secara Etis &amp; Produktif
+          </div>
+          <div class="sim-row">
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+              <strong style="font-size:0.84rem;">Anugrah Rilan (Kelas X)</strong>
+              <span class="btn btn-sm" style="pointer-events:none;">Info KKTP</span>
+            </div>
+            <div class="pred-grid">
+              <span class="pred-btn sel-SB" style="display:flex;align-items:center;justify-content:center;">SB</span>
+              <span class="pred-btn" style="display:flex;align-items:center;justify-content:center;">BSH</span>
+              <span class="pred-btn" style="display:flex;align-items:center;justify-content:center;">MB</span>
+              <span class="pred-btn" style="display:flex;align-items:center;justify-content:center;">BB</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. PANDUAN SISWA -->
+    <section id="p-siswa" class="guide-panel">
+      <div class="glass card grid-2">
+        <div>
+          <h3 style="margin:0 0 10px;">Alur Kerja Siswa (Muhasabah &amp; Raport)</h3>
+          <ol class="step-list">
+            <li><strong>Masuk dengan Aman:</strong> Gunakan <code>username</code> (misal <code>x_ahmadhafiz</code>) atau <code>NIS</code> beserta <code>PIN</code> Anda.</li>
+            <li><strong>Isi Muhasabah Pekan Ini:</strong> Setiap pekan muncul 6 pernyataan bergilir (dapat klik <em>Tampilkan Semua 26 Pernyataan</em> jika ingin melengkapi seluruhnya).</li>
+            <li><strong>Jujur di Hadapan Allah:</strong> Pilih <strong>Selalu</strong> (SB), <strong>Sering</strong> (BSH), <strong>Kadang-kadang</strong> (MB), atau <strong>Belum</strong> (BB). Jawaban bersifat <strong>privat</strong> dan tidak memengaruhi nilai mapel atau sanksi.</li>
+            <li><strong>Lihat &amp; Cetak Raport Saya:</strong> Buka tab <em>Raport Saya</em> untuk melihat grafik radar 6 dimensi dan mencetak/menyimpan PDF.</li>
+          </ol>
+        </div>
+        <div class="sim-frame">
+          <div class="sim-topbar">
+            <div class="sim-dots"><span></span><span></span><span></span></div>
+            <span>Simulasi Layar: Muhasabah Pribadi Siswa</span>
+          </div>
+          <div class="sim-row">
+            <div style="font-size:0.74rem;color:var(--accent-blue);font-weight:700;">A1.2.9 • Peran: Utama (Refleksi Diri)</div>
+            <p style="margin:4px 0 8px;font-size:0.84rem;font-weight:600;">"Saya berusaha menjaga niat ikhlas karena Allah dalam beribadah dan menuntut ilmu."</p>
+            <div class="pred-grid">
+              <span class="pred-btn sel-SB" style="display:flex;align-items:center;justify-content:center;font-size:0.78rem;">Selalu</span>
+              <span class="pred-btn" style="display:flex;align-items:center;justify-content:center;font-size:0.78rem;">Sering</span>
+              <span class="pred-btn" style="display:flex;align-items:center;justify-content:center;font-size:0.74rem;">Kadang</span>
+              <span class="pred-btn" style="display:flex;align-items:center;justify-content:center;font-size:0.78rem;">Belum</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. PANDUAN ADMIN -->
+    <section id="p-admin" class="guide-panel">
+      <div class="glass card grid-2">
+        <div>
+          <h3 style="margin:0 0 10px;">Alur Kerja Admin Kurikulum</h3>
+          <ol class="step-list">
+            <li><strong>Periode &amp; Pekan Aktif:</strong> Atur Tahun Ajaran, Semester, Pekan Aktif (untuk rotasi Muhasabah), serta status <code>BUKA</code> / <code>TUTUP</code>. Jika ditutup, hanya Admin yang dapat mengubah data.</li>
+            <li><strong>Pemadatan &amp; Bangun Rekap:</strong> Jalankan <em>Padatkan Skor &amp; Bangun Rekap</em> secara berkala (atau otomatis via trigger mingguan) agar <code>Skor_Butir</code>, <code>Rekap_SubElemen</code>, dan <code>Rekap_Dimensi</code> selalu mutakhir.</li>
+            <li><strong>Pengguna &amp; Reset PIN:</strong> Jika guru atau siswa lupa PIN atau terkunci setelah 5x salah input, reset PIN dari tab <em>Pengguna &amp; PIN</em>.</li>
+            <li><strong>Diagnostik &amp; Ekspor:</strong> Periksa konsistensi relasi siswa-pembina, pantau <code>Audit_Log</code>, dan ekspor rekap CSV kapan saja.</li>
+          </ol>
+        </div>
+        <div class="sim-frame">
+          <div class="sim-topbar">
+            <div class="sim-dots"><span></span><span></span><span></span></div>
+            <span>Simulasi Layar: Panel Admin</span>
+          </div>
+          <div class="sim-row" style="display:flex;gap:8px;flex-wrap:wrap;">
+            <span class="btn btn-primary btn-sm" style="pointer-events:none;">Simpan Pengaturan</span>
+            <span class="btn btn-sm" style="pointer-events:none;">Padatkan Skor &amp; Bangun Rekap</span>
+            <span class="btn btn-sm" style="pointer-events:none;">Ekspor CSV</span>
+          </div>
+          <div class="sim-row" style="font-size:0.8rem;color:var(--text-muted);">
+            <strong>Status Diagnostik:</strong> 61 Siswa Aktif • 20 Pengguna • 82 Butir SKL • 0 Inkonsistensi Relasi.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- KAMUS SINGKATAN & ISTILAH LENGKAP -->
+    <section class="glass card">
+      <h3 style="margin:0 0 6px;font-size:1.15rem;">Kamus Lengkap Singkatan &amp; Keterangan Tabel</h3>
+      <p style="margin:0 0 14px;color:var(--text-muted);font-size:0.88rem;">
+        Berikut penjelasan seluruh singkatan yang muncul pada tabel pengisian, Peta Pelaksana, Dashboard Wali Kelas, dan Raport SKL.
+      </p>
+
+      <h4 style="margin:12px 0 8px;font-size:0.95rem;color:var(--accent-blue);">A. Predikat &amp; Skala Nilai</h4>
+      <div class="dict-grid">
+        <div class="dict-item">
+          <span class="dict-code" style="background:#d1fae5;color:#065f46;">SB</span>
+          <div><strong>Sangat Baik (Skor = 4)</strong><div style="font-size:0.82rem;color:var(--text-muted);">Capaian melampaui harapan, konsisten, dan menjadi teladan. Di Muhasabah Siswa disebut <em>Selalu</em>.</div></div>
+        </div>
+        <div class="dict-item">
+          <span class="dict-code" style="background:#e0f2fe;color:#075985;">BSH</span>
+          <div><strong>Berkembang Sesuai Harapan (Skor = 3)</strong><div style="font-size:0.82rem;color:var(--text-muted);">Capaian telah memenuhi target standar kelas secara mandiri. Di Muhasabah disebut <em>Sering</em>.</div></div>
+        </div>
+        <div class="dict-item">
+          <span class="dict-code" style="background:#fef3c7;color:#92400e;">MB</span>
+          <div><strong>Mulai Berkembang (Skor = 2)</strong><div style="font-size:0.82rem;color:var(--text-muted);">Sudah tampak perkembangannya, namun masih memerlukan pengingat atau bimbingan. Di Muhasabah disebut <em>Kadang-kadang</em>.</div></div>
+        </div>
+        <div class="dict-item">
+          <span class="dict-code" style="background:#ffe4e6;color:#9f1239;">BB</span>
+          <div><strong>Belum Berkembang (Skor = 1)</strong><div style="font-size:0.82rem;color:var(--text-muted);">Belum menunjukkan capaian yang diharapkan dan membutuhkan pendampingan intensif. Di Muhasabah disebut <em>Belum</em>.</div></div>
+        </div>
+      </div>
+
+      <h4 style="margin:16px 0 8px;font-size:0.95rem;color:var(--accent-blue);">B. Kode Pelaksana pada Peta &amp; Dashboard</h4>
+      <div class="dict-grid">
+        <div class="dict-item"><span class="dict-code">MUS</span><div><strong>Musyrif (Asrama)</strong><div style="font-size:0.82rem;color:var(--text-muted);">Pengamat ibadah wajib/sunnah dan adab keseharian siswa di asrama.</div></div></div>
+        <div class="dict-item"><span class="dict-code">BPI</span><div><strong>Pembina Bina Pribadi Islam</strong><div style="font-size:0.82rem;color:var(--text-muted);">Pembina kelompok halaqah untuk akhlak, ukhuwah, dan kepemimpinan.</div></div></div>
+        <div class="dict-item"><span class="dict-code">WK</span><div><strong>Wali Kelas</strong><div style="font-size:0.82rem;color:var(--text-muted);">Konsolidator kelas, bimbingan, organisasi siswa, dan verifikator raport.</div></div></div>
+        <div class="dict-item"><span class="dict-code">PAI</span><div><strong>PAI &amp; Budi Pekerti</strong><div style="font-size:0.82rem;color:var(--text-muted);">Guru mata pelajaran Pendidikan Agama Islam dan Budi Pekerti.</div></div></div>
+        <div class="dict-item"><span class="dict-code">TSN</span><div><strong>Tahsin (Muatan Lokal)</strong><div style="font-size:0.82rem;color:var(--text-muted);">Guru pembimbing perbaikan bacaan Al-Qur'an sesuai tajwid.</div></div></div>
+        <div class="dict-item"><span class="dict-code">TFZ</span><div><strong>Tahfidz Qur'an (Muatan Lokal)</strong><div style="font-size:0.82rem;color:var(--text-muted);">Guru pembimbing hafalan Al-Qur'an.</div></div></div>
+        <div class="dict-item"><span class="dict-code">BAR</span><div><strong>Bahasa Arab</strong><div style="font-size:0.82rem;color:var(--text-muted);">Guru mata pelajaran Bahasa Arab.</div></div></div>
+        <div class="dict-item"><span class="dict-code">MU</span><div><strong>Mapel Umum</strong><div style="font-size:0.82rem;color:var(--text-muted);">Guru mapel umum (Biologi, Fisika, Kimia, Matematika, Informatika, KKA, Sejarah, Pancasila, Bahasa Indonesia, Sosiologi, Geografi, dll.).</div></div></div>
+        <div class="dict-item"><span class="dict-code">SIS</span><div><strong>Siswa (Penilaian Diri)</strong><div style="font-size:0.82rem;color:var(--text-muted);">Penilaian diri/muhasabah oleh siswa sendiri.</div></div></div>
+        <div class="dict-item"><span class="dict-code">ADM</span><div><strong>Administrator</strong><div style="font-size:0.82rem;color:var(--text-muted);">Pengelola data induk, periode, pemadatan skor, dan audit sistem.</div></div></div>
+      </div>
+
+      <h4 style="margin:16px 0 8px;font-size:0.95rem;color:var(--accent-blue);">C. Penanda Peran, Sifat Capaian, &amp; Istilah Rekap</h4>
+      <div class="dict-grid">
+        <div class="dict-item"><span class="dict-code">U</span><div><strong>Pelaksana Utama</strong><div style="font-size:0.82rem;color:var(--text-muted);">Data inti yang dihitung dalam rata-rata skor butir pada Raport SKL.</div></div></div>
+        <div class="dict-item"><span class="dict-code">P</span><div><strong>Pelaksana Pendukung</strong><div style="font-size:0.82rem;color:var(--text-muted);">Data pembanding dan konteks pendampingan; tidak masuk rata-rata skor inti raport.</div></div></div>
+        <div class="dict-item"><span class="dict-code">KKTP</span><div><strong>Kriteria Ketercapaian Tujuan Pembelajaran</strong><div style="font-size:0.82rem;color:var(--text-muted);">Rubrik deskriptif per jenjang kelas (X/XI/XII) untuk membantu pengamat menentukan predikat secara objektif.</div></div></div>
+        <div class="dict-item"><span class="dict-code">Fase E/F</span><div><strong>Fase Kurikulum Merdeka</strong><div style="font-size:0.82rem;color:var(--text-muted);"><strong>Fase E</strong> = Kelas X SMA; <strong>Fase F</strong> = Kelas XI dan XII SMA.</div></div></div>
+        <div class="dict-item"><span class="dict-code">D1–D6</span><div><strong>6 Dimensi SKL JSIT</strong><div style="font-size:0.82rem;color:var(--text-muted);">6 Dimensi utama (Beriman &amp; Bertakwa, Inklusif &amp; Nasionalis, Berukhuwah &amp; Peduli, Tangguh &amp; Mandiri, Kreatif &amp; Bernalar Kritis, Cakap Digital &amp; Global).</div></div></div>
+        <div class="dict-item"><span class="dict-code">Selisih &ge;2</span><div><strong>Penanda Beda 2 Tingkat</strong><div style="font-size:0.82rem;color:var(--text-muted);">Tanda adanya perbedaan &ge; 2 poin antara pelaksana U dan P (atau pengamat dan muhasabah sub-elemen) sebagai bahan dialog pendampingan.</div></div></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      var tabs = document.querySelectorAll('.guide-tab');
+      var panels = document.querySelectorAll('.guide-panel');
+      tabs.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var targetId = btn.getAttribute('data-target');
+          tabs.forEach(function (t) { t.classList.remove('active'); });
+          panels.forEach(function (p) { p.classList.remove('active'); });
+          btn.classList.add('active');
+          var target = document.getElementById(targetId);
+          if (target) target.classList.add('active');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
