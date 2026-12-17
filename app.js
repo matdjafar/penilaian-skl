@@ -408,11 +408,74 @@
 
     var statBox = document.getElementById('statSambutan');
     clearEl(statBox);
-    if (u.peranAktif !== 'SISWA' && u.peranAktif !== 'ADMIN') {
-      var jmlHariIni = Object.keys((pkt.statusInput && pkt.statusInput.hariIni) || {}).length;
-      var pct = Math.min(100, Math.round((jmlHariIni / Math.max(1, pkt.siswa.length)) * 100));
-      statBox.appendChild(buatCincinProgresSvg(pct, 56, '#0ea5e9'));
+    if (u.peranAktif !== 'ADMIN') {
+      var listProg = pkt.progresRingkas || [];
+      var sumTerisi = 0, sumTarget = 0;
+      listProg.forEach(function (pr) { sumTerisi += pr.terisi; sumTarget += pr.target; });
+      var pct = sumTarget > 0 ? Math.min(100, Math.round((sumTerisi / sumTarget) * 100)) : 0;
+      statBox.appendChild(buatCincinProgresSvg(pct, 58, '#0ea5e9'));
     }
+  }
+
+  function buatProgressBarEl(label, terisi, target, persen, extraText) {
+    var pct = Math.min(100, Math.max(0, Number(persen || 0)));
+    return el('div', { className: 'prog-item' }, [
+      el('div', { className: 'prog-head' }, [
+        el('strong', { text: label }),
+        el('span', { style: 'font-weight:700;color:var(--accent-blue);', text: pct + '% (' + terisi + '/' + target + ')' })
+      ]),
+      el('div', { className: 'prog-track' }, el('div', { className: 'prog-fill', style: 'width:' + pct + '%;' })),
+      extraText ? el('div', { style: 'font-size:0.76rem;color:var(--text-muted);margin-top:5px;', text: extraText }) : null
+    ]);
+  }
+
+  function renderKartuProgresPengguna(box) {
+    var pkt = STATE.paket;
+    var list = (pkt && pkt.progresRingkas) || [];
+    if (!list.length) return;
+
+    var card = el('div', { className: 'glass card' }, [
+      el('h3', { style: 'margin:0 0 10px;font-size:1rem;', text: 'Progres Pengisian & Status Indikator' })
+    ]);
+
+    list.forEach(function (pr) {
+      var sudah = pr.detailButir.filter(function (d) { return d.selesai; });
+      var sebagian = pr.detailButir.filter(function (d) { return !d.selesai && d.terisi > 0; });
+      var belum = pr.detailButir.filter(function (d) { return d.terisi === 0; });
+
+      var infoText = 'Indikator selesai: ' + sudah.length + '/' + pr.detailButir.length +
+        (sebagian.length ? ' • Sebagian: ' + sebagian.length : '') +
+        ' • Belum diisi: ' + belum.length;
+      var itemWrap = buatProgressBarEl(pr.label, pr.terisi, pr.target, pr.persen, infoText);
+
+      var detailWrap = el('div', { className: 'ind-list hidden' });
+      pr.detailButir.forEach(function (d) {
+        var badgeCls = d.selesai ? 'chip-SB' : (d.terisi > 0 ? 'chip-MB' : 'chip-NONE');
+        var badgeTxt = d.selesai ? 'Sudah (' + d.terisi + '/' + d.total + ')' : (d.terisi > 0 ? 'Sebagian (' + d.terisi + '/' + d.total + ')' : 'Belum (0/' + d.total + ')');
+        detailWrap.appendChild(el('div', { className: 'ind-row' }, [
+          el('span', { text: d.kode + ' — ' + d.subElemen }),
+          el('span', { className: 'chip ' + badgeCls, text: badgeTxt })
+        ]));
+      });
+
+      var btnToggle = el('button', {
+        type: 'button',
+        className: 'btn btn-sm',
+        style: 'margin-top:8px;',
+        text: 'Lihat Rincian Indikator (' + pr.detailButir.length + ')',
+        onClick: function () {
+          var hidden = detailWrap.classList.contains('hidden');
+          detailWrap.classList.toggle('hidden');
+          btnToggle.textContent = hidden ? 'Sembunyikan Rincian' : 'Lihat Rincian Indikator (' + pr.detailButir.length + ')';
+        }
+      });
+
+      itemWrap.appendChild(btnToggle);
+      itemWrap.appendChild(detailWrap);
+      card.appendChild(itemWrap);
+    });
+
+    box.appendChild(card);
   }
 
   function daftarTabUntukPeran(peran) {
@@ -441,7 +504,8 @@
       { id: 'raport', label: 'Raport Saya', icon: 'chart' }
     ];
     return [
-      { id: 'adm_periode', label: 'Periode & Rekap', icon: 'chart' },
+      { id: 'adm_progres', label: 'Progres Semua', icon: 'chart' },
+      { id: 'adm_periode', label: 'Periode & Rekap', icon: 'clock' },
       { id: 'adm_impor', label: 'Impor & Uji', icon: 'bolt' },
       { id: 'adm_user', label: 'Pengguna & PIN', icon: 'users' },
       { id: 'adm_diag', label: 'Diagnostik', icon: 'shield' },
@@ -479,6 +543,9 @@
     var box = document.getElementById('tabContainer');
     clearEl(box);
     var tab = STATE.tabAktif;
+    if (tab === 'harian' || tab === 'bpi' || tab === 'persiswa' || tab === 'mapel' || tab === 'muhasabah') {
+      renderKartuProgresPengguna(box);
+    }
     if (tab === 'harian' || tab === 'bpi') renderTabHarianAtauBpi(box, tab === 'bpi');
     else if (tab === 'persiswa') renderTabPerSiswa(box);
     else if (tab === 'mapel') renderTabGuruMapel(box);
@@ -969,6 +1036,68 @@
   }
 
   function renderTabAdmin(box, tab) {
+    if (tab === 'adm_progres') {
+      box.appendChild(el('div', { className: 'glass card', text: 'Memuat progres semua pelaksana & siswa...' }));
+      callServer('apiAdminAmbilProgresSemua', STATE.token).then(function (data) {
+        clearEl(box);
+        var kategori = [
+          { key: 'guruMapel', label: 'Guru Mapel (' + data.guruMapel.length + ')' },
+          { key: 'musyrif', label: 'Musyrif (' + data.musyrif.length + ')' },
+          { key: 'bpi', label: 'Pembina BPI (' + data.bpi.length + ')' },
+          { key: 'waliKelas', label: 'Wali Kelas (' + data.waliKelas.length + ')' },
+          { key: 'siswa', label: 'Siswa Muhasabah (' + data.siswa.length + ')' }
+        ];
+        var katAktif = 'guruMapel';
+        var filterWrap = el('div', { style: 'display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;' });
+        var listWrap = el('div');
+
+        function renderListKat() {
+          clearEl(listWrap);
+          var arr = data[katAktif] || [];
+          if (!arr.length) {
+            listWrap.appendChild(el('p', { text: 'Tidak ada data pada kategori ini.' }));
+            return;
+          }
+          arr.forEach(function (it) {
+            var lbl = katAktif === 'guruMapel'
+              ? it.nama + ' — ' + it.mapel + ' (Kelas ' + it.kelas + ')'
+              : (katAktif === 'siswa' ? it.nama + ' (' + it.kelas + ' • ' + it.nis + ')' : it.nama);
+            var sub = katAktif === 'siswa'
+              ? 'Pernyataan Muhasabah terisi: ' + it.terisi + ' dari ' + it.target
+              : 'Butir selesai: ' + it.butirSelesai + '/' + it.jumlahButir + ' • Siswa cakupan: ' + it.jumlahSiswa;
+            listWrap.appendChild(buatProgressBarEl(lbl, it.terisi, it.target, it.persen, sub));
+          });
+        }
+
+        kategori.forEach(function (k) {
+          var b = el('button', {
+            type: 'button',
+            className: 'btn btn-sm' + (k.key === katAktif ? ' btn-primary' : ''),
+            text: k.label,
+            onClick: function () {
+              katAktif = k.key;
+              Array.prototype.forEach.call(filterWrap.children, function (c, idx) {
+                c.className = 'btn btn-sm' + (kategori[idx].key === katAktif ? ' btn-primary' : '');
+              });
+              renderListKat();
+            }
+          });
+          filterWrap.appendChild(b);
+        });
+
+        box.appendChild(el('div', { className: 'glass card' }, [
+          el('h3', { style: 'margin:0 0 10px;', text: 'Pemantauan Progres Pengisian Real-Time' }),
+          filterWrap,
+          listWrap
+        ]));
+        renderListKat();
+      }).catch(function (e) {
+        clearEl(box);
+        box.appendChild(el('div', { className: 'glass card', text: 'Gagal memuat progres: ' + e.message }));
+      });
+      return;
+    }
+
     box.appendChild(el('div', { className: 'glass card', text: 'Memuat panel admin...' }));
     callServer('apiAdminAmbilPanel', STATE.token).then(function (data) {
       clearEl(box);
