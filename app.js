@@ -835,7 +835,12 @@
 
       var tbody = el('tbody');
       data.petaPanas.forEach(function (row) {
-        var tds = [el('td', { text: row.nama }), el('td', { text: row.totalTerisi + '/' + row.totalButir })];
+        var progPct = row.persen !== undefined ? row.persen : (row.totalButir > 0 ? Math.round((row.totalTerisi / row.totalButir) * 100) : 0);
+        var progCell = el('td', { style: 'min-width:130px;' }, [
+          el('div', { style: 'font-size:0.75rem;font-weight:700;margin-bottom:3px;', text: progPct + '% (' + row.totalTerisi + '/' + row.totalButir + ')' }),
+          el('div', { className: 'prog-track', style: 'height:7px;' }, el('div', { className: 'prog-fill', style: 'width:' + progPct + '%;' }))
+        ]);
+        var tds = [el('td', { text: row.nama }), progCell];
         for (var d = 1; d <= 6; d++) {
           var dm = row.dimensi[d];
           var pred = dm ? dm.predikat : 'Belum ada data';
@@ -991,17 +996,71 @@
           ]))
         ]));
 
+        var bisaLihatRincian = (STATE.user.peranAktif === 'WALI_KELAS' || STATE.user.peranAktif === 'ADMIN');
+
+        function bukaModalDetailSubElemen(nisSiswa, namaSub) {
+          document.getElementById('modalTitle').textContent = 'Rincian Pengisi: ' + namaSub;
+          var body = document.getElementById('modalBody');
+          clearEl(body);
+          body.appendChild(el('p', { text: 'Memuat daftar pelaksana...' }));
+          document.getElementById('modalBackdrop').classList.add('open');
+
+          callServer('apiDetailSubElemenRaport', STATE.token, nisSiswa, namaSub).then(function (det) {
+            clearEl(body);
+            body.appendChild(el('div', { className: 'scrim-box', style: 'margin-bottom:10px;font-size:0.84rem;' }, [
+              el('strong', { text: det.namaSiswa + ' (' + det.nis + ')' }),
+              el('div', { style: 'color:var(--text-muted);', text: 'Menampilkan seluruh unsur pelaksana (Utama/Pendukung) beserta status sudah/belum mengisi.' })
+            ]));
+
+            det.butir.forEach(function (b) {
+              var listUnsur = el('div', { style: 'display:flex;flex-direction:column;gap:6px;margin-top:8px;' });
+              if (!b.unsur.length) {
+                listUnsur.appendChild(el('div', { style: 'font-size:0.8rem;color:var(--text-muted);', text: 'Tidak ada pelaksana terdaftar pada peta.' }));
+              }
+              b.unsur.forEach(function (u) {
+                var chipCls = u.sudah ? (PREDIKAT_LIST.indexOf(u.predikat) !== -1 ? 'chip-' + u.predikat : 'chip-SB') : 'chip-BB';
+                var chipTxt = u.sudah ? ('Sudah • ' + u.predikat + (u.tanggal ? ' (' + u.tanggal + ')' : '')) : 'Belum Mengisi';
+                listUnsur.appendChild(el('div', { className: 'ind-row' }, [
+                  el('div', {}, [
+                    el('span', { className: 'badge', style: 'margin-right:6px;padding:1px 7px;font-size:0.7rem;', text: u.kodePeran + ' (' + u.peranUP + ')' }),
+                    el('strong', { style: 'font-size:0.82rem;', text: u.nama })
+                  ]),
+                  el('span', { className: 'chip ' + chipCls, text: chipTxt })
+                ]));
+              });
+
+              body.appendChild(el('div', { style: 'margin-bottom:10px;padding:12px;border-radius:14px;border:1px solid var(--line-soft);background:#fff;' }, [
+                el('strong', { style: 'font-size:0.86rem;color:var(--accent-blue);', text: b.kode }),
+                el('div', { style: 'font-size:0.8rem;color:var(--text-muted);margin-top:2px;', text: b.capaianFase }),
+                listUnsur
+              ]));
+            });
+          }).catch(function (err) {
+            clearEl(body);
+            body.appendChild(el('p', { style: 'color:#e11d48;', text: err.message }));
+          });
+        }
+
         var subTbody = el('tbody');
         r.subElemen.forEach(function (s) {
           var cls = PREDIKAT_LIST.indexOf(s.predikat) !== -1 ? 'chip-' + s.predikat : 'chip-NONE';
-          subTbody.appendChild(el('tr', {}, [
-            el('td', { text: 'Dim ' + s.noDimensi }), el('td', { text: s.subElemen }),
+          var tr = el('tr', {
+            style: bisaLihatRincian ? 'cursor:pointer;' : '',
+            onClick: bisaLihatRincian ? function () { bukaModalDetailSubElemen(r.siswa.nis, s.subElemen); } : null
+          }, [
+            el('td', { text: 'Dim ' + s.noDimensi }),
+            el('td', {}, [
+              el('span', { text: s.subElemen }),
+              bisaLihatRincian ? el('span', { className: 'no-print', style: 'margin-left:6px;font-size:0.74rem;color:var(--accent-blue);font-weight:700;', text: 'Rincian ›' }) : null
+            ]),
             el('td', { text: s.skor !== null ? String(s.skor) : '-' }),
             el('td', {}, el('span', { className: 'chip ' + cls, text: s.predikat }))
-          ]));
+          ]);
+          subTbody.appendChild(tr);
         });
         hasilBox.appendChild(el('div', { className: 'glass card' }, [
-          el('h3', { style: 'margin:0 0 10px;', text: 'Capaian per Sub Elemen' }),
+          el('h3', { style: 'margin:0 0 4px;', text: 'Capaian per Sub Elemen' }),
+          bisaLihatRincian ? el('p', { className: 'no-print', style: 'margin:0 0 10px;font-size:0.8rem;color:var(--text-muted);', text: 'Klik baris Sub Elemen untuk melihat unsur siapa saja yang sudah dan belum mengisi.' }) : null,
           el('div', { className: 'table-wrap' }, el('table', {}, [
             el('thead', {}, el('tr', {}, [el('th', { text: 'Dim' }), el('th', { text: 'Sub Elemen' }), el('th', { text: 'Skor' }), el('th', { text: 'Predikat' })])),
             subTbody
